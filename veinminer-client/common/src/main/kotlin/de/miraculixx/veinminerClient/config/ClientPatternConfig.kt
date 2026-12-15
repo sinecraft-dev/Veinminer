@@ -9,6 +9,7 @@ import de.miraculixx.veinminer.utils.json
 import kotlinx.serialization.Serializable
 import java.nio.file.Path
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
@@ -134,11 +135,19 @@ object ClientPatternConfig {
         save()
     }
 
-    fun defaultName(pattern: PatternConfig): String = when (pattern.type) {
-        PatternType.NORMAL -> "Normal"
-        PatternType.FLAT -> "Flat"
-        PatternType.TUNNEL -> "Tunnel ${pattern.width.coerceAtLeast(1)}x${pattern.height.coerceAtLeast(1)}"
-        PatternType.STAIRS -> "Stairs ${if (pattern.stairsUp) "Up" else "Down"} ${pattern.width.coerceAtLeast(1)}x${pattern.height.coerceAtLeast(1)}"
+    fun defaultName(pattern: PatternConfig): String {
+        val width = pattern.width.coerceAtLeast(1)
+        val height = pattern.height.coerceAtLeast(1)
+        return when (pattern.type) {
+            PatternType.NORMAL -> Component.translatable("veinminer.config.pattern.name.normal")
+            PatternType.FLAT -> Component.translatable("veinminer.config.pattern.name.flat")
+            PatternType.TUNNEL -> Component.translatable("veinminer.config.pattern.name.tunnel", width, height)
+            PatternType.STAIRS -> Component.translatable(
+                if (pattern.stairsUp) "veinminer.config.pattern.name.stairs_up" else "veinminer.config.pattern.name.stairs_down",
+                width,
+                height,
+            )
+        }.string
     }
 
     fun reset() {

@@ -67,7 +67,7 @@ object NetworkManager : ClientCallbacks {
         if (packet.settings.debug) ClientLifecycle.LOGGER.info("Configuration packet: $packet")
         if (packet.outdated) {
             Minecraft.getInstance().toasts.addToast(
-                SystemToast(SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.literal("Veinminer Outdated"), Component.literal("Please update Veinminer"))
+                SystemToast(SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.translatable("veinminer.notify.outdated.title"), Component.translatable("veinminer.notify.outdated.subtitle"))
             )
         }
         isVeinminerActive = true
