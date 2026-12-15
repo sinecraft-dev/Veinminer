@@ -63,14 +63,14 @@ private const val COMBINE_WIDTH = 84
 private const val SUGGESTION_HEIGHT = 11
 private const val VISIBLE_SUGGESTIONS = 6
 private const val MAX_SUGGESTIONS = 50
-private val EMPTY_HINT = Component.literal("No filter: Add blocks or #tags to limit this pattern")
+private val EMPTY_HINT: Component get() = Component.translatable("veinminer.config.filter.empty")
 
 /**
  * Best case scenario, never need to touch that again.
  * Otherwise, everything is based on try-and-see numbers.
  * Color picker is a shader-like for performance.
  */
-class PatternConfigScreen(private val parent: Screen?) : Screen(Component.literal("Veinminer Patterns")) {
+class PatternConfigScreen(private val parent: Screen?) : Screen(Component.translatable("veinminer.config.title")) {
     private var addType = PatternType.TUNNEL
     private lateinit var patternList: PatternList
     private var colorPicker: FloatingColorPicker? = null
@@ -107,17 +107,17 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
         }
 
         addRenderableWidget(
-            Button.builder(Component.literal("Done")) {
+            Button.builder(Component.translatable("veinminer.config.button.done")) {
                 saveAndClose()
             }.bounds(center - 127, height - 28, 100, 20).build()
         )
         addRenderableWidget(
-            Button.builder(Component.literal("HELP").withColor(cGold)) {
+            Button.builder(Component.translatable("veinminer.config.button.help").withColor(cGold)) {
                 Util.getPlatform().openUri("https://modrinth.com/mod/veinminer-client")
             }.bounds(center - 25, height - 28, 50, 20).build()
         )
         addRenderableWidget(
-            Button.builder(Component.literal("Reset")) {
+            Button.builder(Component.translatable("veinminer.config.button.reset")) {
                 ClientPatternConfig.reset()
                 syncSelection()
                 rebuildPatternWidgets()
@@ -287,7 +287,7 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
     private fun panelLeft(): Int = width / 2 - panelWidth() / 2
 
     private inner class PatternsTab : Tab {
-        private val addButton = Button.builder(Component.literal("+ Pattern")) {
+        private val addButton = Button.builder(Component.translatable("veinminer.config.pattern.add")) {
             val pattern = ClientPatternConfig.add(addType)
             expanded = pattern.id to Panel.SHAPE
             revealExpanded = true
@@ -295,7 +295,7 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
             rebuildPatternWidgets()
         }.size(64, 20).build()
 
-        override fun getTabTitle(): Component = Component.literal("Patterns")
+        override fun getTabTitle(): Component = Component.translatable("veinminer.config.tab.patterns")
         override fun getTabExtraNarration(): Component = Component.empty()
 
         override fun visitChildren(consumer: Consumer<AbstractWidget>) {
@@ -310,18 +310,18 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
         }
     }
 
-    private class SettingsTab : GridLayoutTab(Component.literal("Settings")) {
+    private class SettingsTab : GridLayoutTab(Component.translatable("veinminer.config.tab.settings")) {
         init {
             val settings = ClientPatternConfig.settings
             layout.rowSpacing(4)
-            layout.addChild(toggle("Scroll", "Inverted", "Normal", settings.invertedScroll) { settings.invertedScroll = it }, 0, 0)
-            layout.addChild(toggle("Pattern Scroll", "Locked", "Free", settings.lockPatternScroll) { settings.lockPatternScroll = it }, 1, 0)
-            layout.addChild(toggle("Shortcut Hint", "Shown", "Hidden", settings.showShortcutHint) { settings.showShortcutHint = it }, 2, 0)
+            layout.addChild(toggle("veinminer.config.setting.scroll", "veinminer.config.setting.scroll.inverted", "veinminer.config.setting.scroll.normal", settings.invertedScroll) { settings.invertedScroll = it }, 0, 0)
+            layout.addChild(toggle("veinminer.config.setting.pattern_scroll", "veinminer.config.setting.pattern_scroll.locked", "veinminer.config.setting.pattern_scroll.free", settings.lockPatternScroll) { settings.lockPatternScroll = it }, 1, 0)
+            layout.addChild(toggle("veinminer.config.setting.shortcut_hint", "veinminer.config.setting.shortcut_hint.shown", "veinminer.config.setting.shortcut_hint.hidden", settings.showShortcutHint) { settings.showShortcutHint = it }, 2, 0)
         }
 
         private fun toggle(label: String, on: String, off: String, value: Boolean, setter: (Boolean) -> Unit): CycleButton<Boolean> =
-            CycleButton.booleanBuilder(Component.literal(on), Component.literal(off), value)
-                .create(0, 0, 210, 20, Component.literal(label)) { _, v ->
+            CycleButton.booleanBuilder(Component.translatable(on), Component.translatable(off), value)
+                .create(0, 0, 210, 20, Component.translatable(label)) { _, v ->
                     setter(v)
                     ClientPatternConfig.save()
                 }
@@ -384,10 +384,10 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
             }
         )
 
-        private val typeButton = CycleButton.builder({ Component.literal("● Type") }, pattern.type)
+        private val typeButton = CycleButton.builder({ type -> Component.literal("● ").append(type.displayName()) }, pattern.type)
             .withValues(PatternType.entries)
             .displayOnlyValue()
-            .create(0, 0, 88, 22, Component.literal("Type")) { _, value ->
+            .create(0, 0, 88, 22, Component.translatable("veinminer.config.pattern.type")) { _, value ->
                 pattern.type = value
                 pattern.color = ClientPatternConfig.defaultFor(value).color
                 ClientPatternConfig.save()
@@ -425,7 +425,7 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
             }
         }
 
-        private val nameBox = EditBox(font, 0, 0, 160, 14, Component.literal("Pattern name")).apply {
+        private val nameBox = EditBox(font, 0, 0, 160, 14, Component.translatable("veinminer.config.pattern.name")).apply {
             setMaxLength(ClientPatternConfig.MAX_NAME_LENGTH)
             visible = false
         }
@@ -474,7 +474,7 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
                 graphics.drawString(font, name, nameX, y + 4, -1)
                 if (isOverName(mouseX.toDouble(), mouseY.toDouble())) {
                     graphics.fill(nameX, y + 13, nameX + font.width(name), y + 14, 0xFFFFFFFF.toInt())
-                    graphics.setTooltipForNextFrame(font, Component.literal("Click to rename"), mouseX, mouseY)
+                    graphics.setTooltipForNextFrame(font, Component.translatable("veinminer.config.pattern.rename"), mouseX, mouseY)
                     graphics.requestCursor(CursorTypes.IBEAM)
                 }
             }
@@ -553,15 +553,15 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
             colorButton.place(controlsX + 68, y + buttonHeight, buttonHeight, buttonHeight)
             shapeButton.place(controlsX + 94, y + buttonHeight, 70, buttonHeight)
             filterButton.place(controlsX + 168, y + buttonHeight, 80, buttonHeight)
-            shapeButton.message = Component.literal("Shape ${if (panel == Panel.SHAPE) "▲" else "▼"}")
+            shapeButton.message = Component.translatable("veinminer.config.pattern.shape", if (panel == Panel.SHAPE) "▲" else "▼")
             shapeButton.active = pattern.hasSize()
             val filterColor = when (WhitelistStatus.worst(pattern.whitelist)?.severity) {
                 2 -> cRed
                 1 -> cYellow
                 else -> cWhite
             }
-            filterButton.message = Component.literal("Filter")
-                .append(if (filterSize == 0) Component.empty() else Component.literal(" ($filterSize)").withColor(filterColor))
+            filterButton.message = Component.translatable("veinminer.config.pattern.filter")
+                .append(if (filterSize == 0) Component.empty() else Component.translatable("veinminer.config.pattern.filter_count", filterSize).withColor(filterColor))
                 .append(" ${if (panel == Panel.FILTER) "▲" else "▼"}")
             nameBox.place(controlsX - 4, y + 1, (moveX - 8 - (controlsX - 4)).coerceAtMost(170), 14)
             upButton.place(moveX, y - 4, 14, 14)
@@ -606,8 +606,8 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
             syncSelection()
         }
 
-        private val directionButton = CycleButton.booleanBuilder(Component.literal("UP"), Component.literal("DOWN"), pattern.stairsUp)
-            .create(0, 0, 100, 20, Component.literal("Direction")) { _, value ->
+        private val directionButton = CycleButton.booleanBuilder(Component.translatable("veinminer.config.shape.direction.up"), Component.translatable("veinminer.config.shape.direction.down"), pattern.stairsUp)
+            .create(0, 0, 100, 20, Component.translatable("veinminer.config.shape.direction")) { _, value ->
                 pattern.stairsUp = value
                 ClientPatternConfig.save()
                 syncSelection()
@@ -625,8 +625,7 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
             extractPanelBackground(graphics)
             val left = contentX + 6
             if (widgets.isEmpty()) {
-                val name = pattern.type.name.lowercase().replaceFirstChar { it.uppercase() }
-                graphics.drawString(font, "$name has no shape settings", left, contentY + 8, 0xFFA0A0A0.toInt())
+                graphics.drawString(font, Component.translatable("veinminer.config.shape.no_settings", pattern.type.displayName()), left, contentY + 8, 0xFFA0A0A0.toInt())
                 return
             }
             val directionW = if (directionButton in widgets) directionButton.width + 4 else 0
@@ -643,15 +642,15 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
     }
 
     private inner class WhitelistEntry(pattern: PatternConfig) : PanelEntry(pattern, Panel.FILTER) {
-        val input: EditBox = EditBox(font, 0, 0, 100, 16, Component.literal("Block or tag")).apply {
+        val input: EditBox = EditBox(font, 0, 0, 100, 16, Component.translatable("veinminer.config.filter.input")).apply {
             setMaxLength(BlockFilter.MAX_ENTRY_LENGTH)
-            setHint(Component.literal("Add block or #tag...").withColor(0xFF707070.toInt()))
+            setHint(Component.translatable("veinminer.config.filter.hint").withColor(0xFF707070.toInt()))
             setResponder { dropdown.update(findSuggestions(it, pattern.whitelist)) }
         }
-        private val addButton = Button.builder(Component.literal("Add")) { submit(input.value) }.size(40, 16).build()
-        private val combineButton = CycleButton.booleanBuilder(Component.literal("ON"), Component.literal("OFF"), pattern.combine)
+        private val addButton = Button.builder(Component.translatable("veinminer.config.filter.add")) { submit(input.value) }.size(40, 16).build()
+        private val combineButton = CycleButton.booleanBuilder(Component.translatable("veinminer.config.filter.combine.on"), Component.translatable("veinminer.config.filter.combine.off"), pattern.combine)
             .withTooltip { Tooltip.create(combineTooltip()) }
-            .create(0, 0, COMBINE_WIDTH, 16, Component.literal("Combine")) { _, value ->
+            .create(0, 0, COMBINE_WIDTH, 16, Component.translatable("veinminer.config.filter.combine")) { _, value ->
                 pattern.combine = value
                 ClientPatternConfig.save()
             }
@@ -732,9 +731,9 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
 
         private fun combineTooltip(): Component =
             if (NetworkManager.isVeinminerActive && !NetworkManager.settings.client.allowClientGroups) {
-                Component.literal("Disabled by the server").withColor(cRed)
+                Component.translatable("veinminer.config.filter.combine.disabled").withColor(cRed)
             } else {
-                Component.literal("Mine all listed blocks together as one group.\nOnly blocks the server allows and your tool can harvest are combined.")
+                Component.translatable("veinminer.config.filter.combine.tooltip")
             }
 
         private fun submit(raw: String) {
@@ -743,9 +742,9 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
             val entryStatus = entry?.let(::status)
             message = when {
                 entry == null || entryStatus?.state == WhitelistStatus.State.INVALID ->
-                    Component.literal("Unknown block or tag: ${raw.trim()}").withColor(cRed)
-                entry in pattern.whitelist -> Component.literal("$entry is already in the list")
-                pattern.whitelist.size >= BlockFilter.MAX_ENTRIES -> Component.literal("Limit of ${BlockFilter.MAX_ENTRIES} entries reached").withColor(cRed)
+                    Component.translatable("veinminer.config.filter.unknown", raw.trim()).withColor(cRed)
+                entry in pattern.whitelist -> Component.translatable("veinminer.config.filter.already_listed", entry)
+                pattern.whitelist.size >= BlockFilter.MAX_ENTRIES -> Component.translatable("veinminer.config.filter.limit_reached", BlockFilter.MAX_ENTRIES).withColor(cRed)
                 else -> {
                     pattern.whitelist.add(entry)
                     ClientPatternConfig.save()
@@ -785,9 +784,9 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
         private val h = 62
         private val x = ((this@PatternConfigScreen.width - w) / 2).coerceAtLeast(8)
         private val y = 34
-        private val input: EditBox = EditBox(font, x + 54, y + 22, w - 62, 16, Component.literal("Item id")).apply {
+        private val input: EditBox = EditBox(font, x + 54, y + 22, w - 62, 16, Component.translatable("veinminer.config.icon.item_id")).apply {
             setMaxLength(128)
-            setHint(Component.literal("Item id, empty = default").withColor(0xFF707070.toInt()))
+            setHint(Component.translatable("veinminer.config.icon.item_id_hint").withColor(0xFF707070.toInt()))
             value = ClientPatternConfig.settings.icons[pattern.id]?.let(::shortId) ?: ""
             moveCursorToEnd(false)
             setResponder { dropdown.update(matchSuggestions(it, itemCandidates)) }
@@ -816,12 +815,12 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
             if (stack != null) graphics.scaledItem(stack, x + 11, y + 11, 32)
             else graphics.blit(RenderPipelines.GUI_TEXTURED, pattern.icon(), x + 11, y + 11, 0f, 0f, 32, 32, 16, 16, 16, 16, 0xFF000000.toInt() or (pattern.color and 0xFFFFFF))
 
-            graphics.drawString(font, "Pattern icon", x + 54, y + 8, 0xFFFFFFFF.toInt())
+            graphics.drawString(font, Component.translatable("veinminer.config.icon.title"), x + 54, y + 8, 0xFFFFFFFF.toInt())
             input.render(graphics, mouseX, mouseY, partialTick)
             val status = when {
                 stack != null -> Component.literal("✔ ").append(stack.hoverName).withColor(cGreen)
-                input.value.isBlank() -> Component.literal("Default icon").withColor(cBase)
-                else -> Component.literal("Invalid item, default icon is used").withColor(cRed)
+                input.value.isBlank() -> Component.translatable("veinminer.config.icon.default").withColor(cBase)
+                else -> Component.translatable("veinminer.config.icon.invalid").withColor(cRed)
             }
             graphics.drawString(font, status, x + 54, y + 44, -1)
             dropdown.extract(graphics, mouseX, mouseY)
@@ -1002,7 +1001,7 @@ private class WhitelistChip(
 
     init {
         width = Minecraft.getInstance().font.width(label) + 16
-        val hint = Component.literal("Click to remove").withColor(cBase)
+        val hint = Component.translatable("veinminer.config.filter.remove_hint").withColor(cBase)
         setTooltip(Tooltip.create(status.message(entry)?.append("\n")?.append(hint) ?: Component.literal(entry).append("\n").append(hint)))
     }
 
@@ -1036,9 +1035,9 @@ private class PatternIconButton(
     private val onSelect: () -> Unit,
     private val onIcon: () -> Unit,
     private val onToggle: () -> Unit,
-) : AbstractWidget(0, 0, ROW_HEIGHT, ROW_HEIGHT, Component.literal("Select pattern")) {
+) : AbstractWidget(0, 0, ROW_HEIGHT, ROW_HEIGHT, Component.translatable("veinminer.config.pattern.select")) {
     init {
-        setTooltip(Tooltip.create(Component.literal("Left click - select\nRight click - enable/disable\nMiddle click - change icon")))
+        setTooltip(Tooltip.create(Component.translatable("veinminer.config.pattern.select_tooltip")))
     }
 
     override fun isValidClickButton(buttonInfo: MouseButtonInfo): Boolean =
@@ -1083,7 +1082,7 @@ private class PatternIconButton(
 private class ColorButton(
     private val pattern: PatternConfig,
     private val onPress: () -> Unit,
-) : AbstractWidget(0, 0, 34, 22, Component.literal("Color")) {
+) : AbstractWidget(0, 0, 34, 22, Component.translatable("veinminer.config.pattern.color")) {
     override fun renderWidget(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         val border = if (isHoveredOrFocused) 0xFFFFFFFF.toInt() else 0xFF808080.toInt()
         graphics.fill(x, y, x + width, y + height, 0xFF303030.toInt())
@@ -1107,7 +1106,7 @@ private class ColorButton(
 private class MoveSpriteButton(
     private val type: Int,
     private val onPress: () -> Unit,
-) : AbstractWidget(0, 0, 14, 14, Component.literal("Navigation")) {
+) : AbstractWidget(0, 0, 14, 14, Component.translatable("veinminer.config.pattern.navigation")) {
     override fun renderWidget(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         val highlight = isHoveredOrFocused && active
         val sprite = when (type) {
@@ -1184,7 +1183,7 @@ private class FloatingColorPicker(
     private val hueY = pickerY + pickerH + 8
     private val hueW = pickerW
     private val hueH = 16
-    private val hexBox = EditBox(Minecraft.getInstance().font, previewX, previewY + previewSize + 8, previewSize, 16, Component.literal("Hex color"))
+    private val hexBox = EditBox(Minecraft.getInstance().font, previewX, previewY + previewSize + 8, previewSize, 16, Component.translatable("veinminer.config.color_picker.hex"))
     private var hue: Float
     private var saturation: Float
     private var value: Float
@@ -1477,6 +1476,8 @@ private fun bounds(x0: Int, y0: Int, x1: Int, y1: Int, pose: Matrix3x2fc, scisso
 
 
 private fun PatternConfig.hasSize(): Boolean = type == PatternType.TUNNEL || type == PatternType.STAIRS
+
+private fun PatternType.displayName(): Component = Component.translatable("veinminer.config.pattern.type.${name.lowercase()}")
 
 private fun inBounds(mouseX: Double, mouseY: Double, x: Int, y: Int, width: Int, height: Int): Boolean =
     mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height

@@ -17,9 +17,9 @@ data class WhitelistStatus(val state: State, val blocked: Int = 0, val total: In
 
     fun message(entry: String): MutableComponent? = when (state) {
         State.ALLOWED, State.NO_SERVER -> null
-        State.PARTIAL -> Component.literal("⚠ $blocked of $total blocks in $entry are not allowed by the server").withColor(cYellow)
-        State.BLOCKED -> Component.literal("⚠ $entry is not allowed by the server and will be ignored").withColor(cRed)
-        State.INVALID -> Component.literal("Unknown block or tag: $entry").withColor(cRed)
+        State.PARTIAL -> Component.translatable("veinminer.config.whitelist.partial", blocked, total, entry).withColor(cYellow)
+        State.BLOCKED -> Component.translatable("veinminer.config.whitelist.blocked", entry).withColor(cRed)
+        State.INVALID -> Component.translatable("veinminer.config.filter.unknown", entry).withColor(cRed)
     }
 
     companion object {
